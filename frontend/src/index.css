@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: oklch(0.985 0.003 100);
+  --color-foreground: oklch(0.18 0.025 165);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.18 0.025 165);
+  --color-primary: oklch(0.52 0.13 160);
+  --color-primary-foreground: oklch(0.99 0 0);
+  --color-success: oklch(0.6 0.14 155);
+  --color-muted: oklch(0.96 0.007 150);
+  --color-muted-foreground: oklch(0.52 0.025 160);
+  --color-destructive: oklch(0.55 0.19 28);
+  --color-border: oklch(0.91 0.013 155);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    @apply m-0 min-h-screen min-w-80;
+  }
+
+  button {
+    font: inherit;
+  }
+}
