@@ -3,6 +3,9 @@ import cors from "cors";
 import { ENV } from "./config/env.js";
 import { ApiResponse } from "./shared/ApiResponse.js";
 import { errorHandler, notFound } from "./middleware/error.middleware.js";
+import aadhaarRoutes from "./modules/aadhaar/aadhaar.routes.js";
+
+
 const app = express();
 
 const allowedOrigins = [ENV.CLIENT_URL].filter(Boolean) as string[];
@@ -17,6 +20,8 @@ app.get("/health", (_req, res) => {
     ),
   );
 });
+
+app.use("/api/documents", aadhaarRoutes);
 
 app.use(notFound);
 app.use(errorHandler)
