@@ -1,8 +1,11 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { BadRequestError } from "../../shared/errors.js";
 import { ApiResponse } from "../../shared/ApiResponse.js";
+import type { AadhaarService } from "./aadhaar.service.js";
 
 export class AadhaarController {
+  constructor(private readonly aadhaarService: AadhaarService) {}
+
   processAadhaar = async (req: Request, res: Response): Promise<void> => {
     const files = req.files;
     if (!files || Array.isArray(files)) {
@@ -16,6 +19,7 @@ export class AadhaarController {
     if (!back) {
       throw new BadRequestError("Aadhaar back image is required.");
     }
-    res.status(200).json(ApiResponse.success(null, "Images received."));
+    const data = await this.aadhaarService.process(front.buffer, back.buffer);
+    res.status(200).json(ApiResponse.success(null, "OCR completed."));
   };
 }
