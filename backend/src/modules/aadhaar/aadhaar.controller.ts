@@ -20,6 +20,6 @@ export class AadhaarController {
       throw new BadRequestError("Aadhaar back image is required.");
     }
     const data = await this.aadhaarService.process(front.buffer, back.buffer);
-    res.status(200).json(ApiResponse.success(null, "OCR completed."));
+    res.status(200).json(ApiResponse.success(data, "Parsed Successfully"));
   };
 }

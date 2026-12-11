@@ -3,7 +3,8 @@ import Button from "../../components/Button";
 import ImageUpload from "../../components/ImageUpload";
 import { getApiErrorMessage } from "../../utils/handleApiError";
 import { parseAadhaar } from "./api";
-import type { Side } from "./types";
+import { type AadhaarData, type Side } from "./types";
+import Result from "./components/Result";
 
 interface PickedImage {
   file: File;
@@ -20,7 +21,7 @@ export default function AadhaarOcrPage() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [aadhaarData, setAadhaarData] = useState<AadhaarData | null>(null);
 
   function setImage(side: Side, file: File | null) {
     const previousImage = images[side];
@@ -33,7 +34,7 @@ export default function AadhaarOcrPage() {
       [side]: file ? { file, preview: URL.createObjectURL(file) } : null,
     }));
     setError(null);
-    setSuccessMessage(null);
+    setAadhaarData(null);
   }
 
   function pickImage(side: Side, file: File) {
@@ -63,14 +64,17 @@ export default function AadhaarOcrPage() {
 
     setIsLoading(true);
     setError(null);
-    setSuccessMessage(null);
+    setAadhaarData(null);
 
     try {
-      const response = await parseAadhaar(images.front.file, images.back.file);
-      if (!response.success) {
-        throw new Error(response.message);
+      const { data, success, message } = await parseAadhaar(
+        images.front.file,
+        images.back.file,
+      );
+      if (!success) {
+        throw new Error(message);
       }
-      setSuccessMessage(response.message);
+      setAadhaarData(data);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError));
     } finally {
@@ -82,10 +86,11 @@ export default function AadhaarOcrPage() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Aadhaar OCR
+          Extract Aadhaar details
         </h1>
         <p className="mt-2 text-muted-foreground">
-          Select both sides of the card to send them to the OCR backend.
+          Upload clear photos of both sides of the card, then read the details
+          below.
         </p>
 
         <form
@@ -114,11 +119,6 @@ export default function AadhaarOcrPage() {
               {error}
             </p>
           )}
-          {successMessage && (
-            <p role="status" className="mt-4 text-sm text-success">
-              {successMessage}
-            </p>
-          )}
 
           <div className="mt-6 flex items-center justify-end gap-2">
             {(images.front || images.back) && (
@@ -140,6 +140,8 @@ export default function AadhaarOcrPage() {
             </Button>
           </div>
         </form>
+
+        {aadhaarData && <Result key={aadhaarData.uid} data={aadhaarData} />}
       </main>
     </div>
   );
