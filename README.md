@@ -20,7 +20,7 @@ A web application that extracts information from the front and back of Aadhaar c
 
 ## Demo
 
-- **Live Application:** [Live Application](https://aadhaar-extractor-phi.vercel.app)
+- **Live Application:** [Live Application](https://aadhaar-extractor-pi.vercel.app)
 - **Backend Health Check:** [Backend Health Check](https://aadhaar-ocr-system-production.up.railway.app/health)
 
 ## Getting Started
