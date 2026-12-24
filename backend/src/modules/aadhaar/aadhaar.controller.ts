@@ -1,10 +1,11 @@
 import type { Request, Response } from "express";
 import { BadRequestError } from "../../shared/errors.js";
 import { ApiResponse } from "../../shared/ApiResponse.js";
-import type { AadhaarService } from "./aadhaar.service.js";
+import type { IAadhaarController } from "./interface/IAadhaarController.js";
+import type { IAadhaarService } from "./interface/IAadhaarService.js";
 
-export class AadhaarController {
-  constructor(private readonly aadhaarService: AadhaarService) {}
+export class AadhaarController implements IAadhaarController {
+  constructor(private readonly aadhaarService: IAadhaarService) {}
 
   processAadhaar = async (req: Request, res: Response): Promise<void> => {
     const files = req.files;

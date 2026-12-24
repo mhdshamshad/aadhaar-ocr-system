@@ -1,13 +1,14 @@
 import { preprocessImage } from "../../infrastructure/image/imagePreprocessor.js";
 import { BadRequestError } from "../../shared/errors.js";
 import type { IOcrEngine } from "../../shared/ports/ocrEngine.interface.js";
-import { AadhaarData } from "./aadhaar.types.js";
+import type { IAadhaarService } from "./interface/IAadhaarService.js";
+import type { AadhaarData } from "./aadhaar.types.js";
 import {
   extractBackAadhaarData,
   extractFrontAadhaarData,
 } from "./aadhaarDataExtractor.js";
 
-export class AadhaarService {
+export class AadhaarService implements IAadhaarService {
   constructor(private readonly ocrEngine: IOcrEngine) {}
 
   async process(frontBuffer: Buffer, backBuffer: Buffer): Promise<AadhaarData> {
