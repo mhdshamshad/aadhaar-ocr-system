@@ -3,30 +3,35 @@ import {
   ExtractedBackData,
   ExtractedFrontData,
 } from "./aadhaar.types.js";
+import type { IAadhaarDataExtractor } from "./interface/IAadhaarDataExtractor.js";
 
 const BIRTH_LINE = /\b(DOB|YOB|YEAR\s+OF\s+BIRTH)\b/i;
 const NAME_BLOCKED =
   /\b(government|india|aadhaar|aadhar|uidai|male|female|address)\b/i;
 
-export function extractFrontAadhaarData(ocrText: string): ExtractedFrontData {
-  const text = cleanText(ocrText);
-  return {
-    name: extractName(ocrText),
-    dob: extractDob(text),
-    gender: extractGender(text),
-    uid: extractUid(text),
-    mobile: extractMobileNumber(text),
-  };
-}
+export class RegexAadhaarDataExtractor implements IAadhaarDataExtractor {
+  extractFront(ocrText: string): ExtractedFrontData {
+    const text = cleanText(ocrText);
 
-export function extractBackAadhaarData(ocrText: string): ExtractedBackData {
-  const text = cleanText(ocrText);
-  const pincode = extractPincode(text);
-  return {
-    uid: extractUid(text),
-    pincode,
-    address: extractAddress(ocrText, pincode),
-  };
+    return {
+      name: extractName(ocrText),
+      dob: extractDob(text),
+      gender: extractGender(text),
+      uid: extractUid(text),
+      mobile: extractMobileNumber(text),
+    };
+  }
+
+  extractBack(ocrText: string): ExtractedBackData {
+    const text = cleanText(ocrText);
+    const pincode = extractPincode(text);
+
+    return {
+      uid: extractUid(text),
+      pincode,
+      address: extractAddress(ocrText, pincode),
+    };
+  }
 }
 
 function cleanText(text: string): string {

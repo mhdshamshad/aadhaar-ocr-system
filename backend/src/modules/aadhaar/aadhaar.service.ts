@@ -1,15 +1,16 @@
-import { preprocessImage } from "../../infrastructure/image/imagePreprocessor.js";
 import { BadRequestError } from "../../shared/errors.js";
+import type { IImagePreprocessor } from "../../shared/ports/imagePreprocessor.interface.js";
 import type { IOcrEngine } from "../../shared/ports/ocrEngine.interface.js";
 import type { IAadhaarService } from "./interface/IAadhaarService.js";
+import type { IAadhaarDataExtractor } from "./interface/IAadhaarDataExtractor.js";
 import type { AadhaarData } from "./aadhaar.types.js";
-import {
-  extractBackAadhaarData,
-  extractFrontAadhaarData,
-} from "./aadhaarDataExtractor.js";
 
 export class AadhaarService implements IAadhaarService {
-  constructor(private readonly ocrEngine: IOcrEngine) {}
+  constructor(
+    private readonly ocrEngine: IOcrEngine,
+    private readonly imagePreprocessor: IImagePreprocessor,
+    private readonly aadhaarDataExtractor: IAadhaarDataExtractor,
+  ) {}
 
   async process(frontBuffer: Buffer, backBuffer: Buffer): Promise<AadhaarData> {
     const [frontText, backText] = await Promise.all([
@@ -17,8 +18,9 @@ export class AadhaarService implements IAadhaarService {
       this.recognizeSide(backBuffer),
     ]);
     const { name, dob, gender, uid, mobile } =
-      extractFrontAadhaarData(frontText);
-    const { address, pincode, uid: backUid } = extractBackAadhaarData(backText);
+      this.aadhaarDataExtractor.extractFront(frontText);
+    const { address, pincode, uid: backUid } =
+      this.aadhaarDataExtractor.extractBack(backText);
 
     if (!name || !dob || !gender || !uid || !address || !pincode) {
       const missingFront = [
@@ -49,7 +51,7 @@ export class AadhaarService implements IAadhaarService {
   }
 
   private async recognizeSide(image: Buffer): Promise<string> {
-    const processedImage = await preprocessImage(image);
+    const processedImage = await this.imagePreprocessor.preprocess(image);
     const result = await this.ocrEngine.recognize(processedImage);
 
     return result.text;
